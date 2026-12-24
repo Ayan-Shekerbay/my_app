@@ -13,6 +13,9 @@
 namespace {
 constexpr int qrSide = 384;
 
+// SheetTemplate.geometry sends 3 pixels per PDF point, for source pages up to 2000 points.
+constexpr int maxRectifiedPagePixels = 2000 * 3;
+
 NSData *typedData(id value, FlutterStandardDataType type) {
     if (![value isKindOfClass:FlutterStandardTypedData.class]) return nil;
     FlutterStandardTypedData *typed = value;
@@ -83,7 +86,8 @@ bool readLayout(NSDictionary *args, int rows, int options, bilim::Layout &layout
     if (!packed || packed.length != count * sizeof(float)) return false;
     std::vector<float> values(count);
     std::memcpy(values.data(), packed.bytes, packed.length);
-    if (values[0] < 32 || values[1] < 32 || values[0] > 2000 || values[1] > 2000 ||
+    if (values[0] < 32 || values[1] < 32 ||
+        values[0] > maxRectifiedPagePixels || values[1] > maxRectifiedPagePixels ||
         !std::all_of(values.begin(), values.end(), [](float value) { return std::isfinite(value); })) {
         return false;
     }
