@@ -48,7 +48,7 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$plist")" = 'iPhoneOS'
           version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$plist")"
           executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$plist")"
-          xcrun lipo -verify_arch arm64 "$app/$executable"
+          xcrun lipo "$app/$executable" -verify_arch arm64
           test ! -e "$app/embedded.mobileprovision"
           # The linker can apply an ad-hoc signature even with signing disabled.
           if signing="$(codesign --display --verbose=2 "$app" 2>&1)"; then

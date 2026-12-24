@@ -21,4 +21,4 @@ ditto "$framework/Headers" "$vendor/include/opencv2"
 # Link the iPhone arm64 archive statically. The source framework has a
 # versioned filesystem layout that Xcode does not embed in iOS app bundles.
 xcrun lipo "$framework/opencv2" -thin arm64 -output "$vendor/libopencv2.a"
-xcrun lipo -verify_arch arm64 "$vendor/libopencv2.a"
+xcrun lipo "$vendor/libopencv2.a" -verify_arch arm64
