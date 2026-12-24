@@ -1,7 +1,7 @@
 name: mobile
-description: BilimOMR Mobile scanner for nistest.bilim.trade.
+description: NISTest scanner for nistest.bilim.trade.
 publish_to: none
-version: 2.0.1+12
+version: 2.0.2+13
 environment:
   sdk: ^3.10.0
 dependencies:
@@ -12,6 +12,7 @@ dependencies:
   sqflite: ^2.4.2
   path: ^1.9.1
   file_picker: ^10.3.10
+  flutter_secure_storage: ^10.3.4
   excel: ^4.0.6
   csv: ^6.0.0
 dev_dependencies:

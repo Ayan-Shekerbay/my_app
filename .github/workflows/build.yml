@@ -46,6 +46,7 @@ jobs:
           plist="$app/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")" = 'kz.bilimomr.mobile'
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$plist")" = 'iPhoneOS'
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' "$plist")" = 'NISTest'
           version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$plist")"
           executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$plist")"
           xcrun lipo "$app/$executable" -verify_arch arm64
@@ -66,7 +67,7 @@ jobs:
           ditto "$app" "$staging/Payload/Runner.app"
           mkdir -p build/ios/ipa
           cd build/ios/ipa
-          ipa="BilimOMR-Mobile-V$version-unsigned.ipa"
+          ipa="NISTest-V$version-unsigned.ipa"
           ditto -c -k --keepParent "$staging/Payload" "$ipa"
           unzip -tq "$ipa"
           shasum -a 256 "$ipa" > "$ipa.sha256"
@@ -74,7 +75,7 @@ jobs:
       - name: Upload unsigned IPA and SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: BilimOMR-Mobile-iOS-unsigned
+          name: NISTest-iOS-unsigned
           path: |
             build/ios/ipa/*.ipa
             build/ios/ipa/*.ipa.sha256
