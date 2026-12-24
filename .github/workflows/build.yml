@@ -1,0 +1,81 @@
+name: Build unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.9'
+          channel: stable
+          cache: true
+
+      - name: Check toolchain and run Flutter tests
+        run: |
+          flutter --version
+          xcodebuild -version
+          pod --version
+          flutter config --no-enable-swift-package-manager
+          flutter pub get --enforce-lockfile
+          flutter test --no-pub
+
+      - name: Set up OpenCV for iPhone
+        run: bash tools/install-ios-opencv.sh
+
+      - name: Compile iOS release without signing
+        run: flutter build ios --release --no-codesign --no-pub
+
+      - name: Verify and package the IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$PWD/build/ios/iphoneos/Runner.app"
+          plist="$app/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")" = 'kz.bilimomr.mobile'
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$plist")" = 'iPhoneOS'
+          version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$plist")"
+          executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$plist")"
+          xcrun lipo -verify_arch arm64 "$app/$executable"
+          test ! -e "$app/embedded.mobileprovision"
+          # The linker can apply an ad-hoc signature even with signing disabled.
+          if signing="$(codesign --display --verbose=2 "$app" 2>&1)"; then
+            grep -qx 'Signature=adhoc' <<< "$signing"
+            codesign --remove-signature "$app"
+          fi
+          if codesign --display "$app" >/dev/null 2>&1; then
+            echo 'Expected an unsigned app bundle.' >&2
+            exit 1
+          fi
+
+          staging="$(mktemp -d)"
+          trap 'rm -rf -- "$staging"' EXIT
+          mkdir "$staging/Payload"
+          ditto "$app" "$staging/Payload/Runner.app"
+          mkdir -p build/ios/ipa
+          cd build/ios/ipa
+          ipa="BilimOMR-Mobile-V$version-unsigned.ipa"
+          ditto -c -k --keepParent "$staging/Payload" "$ipa"
+          unzip -tq "$ipa"
+          shasum -a 256 "$ipa" > "$ipa.sha256"
+
+      - name: Upload unsigned IPA and SHA-256
+        uses: actions/upload-artifact@v4
+        with:
+          name: BilimOMR-Mobile-iOS-unsigned
+          path: |
+            build/ios/ipa/*.ipa
+            build/ios/ipa/*.ipa.sha256
+          if-no-files-found: error

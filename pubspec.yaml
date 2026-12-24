@@ -1,0 +1,24 @@
+name: mobile
+description: BilimOMR Mobile scanner for nistest.bilim.trade.
+publish_to: none
+version: 2.0.0+11
+environment:
+  sdk: ^3.10.0
+dependencies:
+  flutter:
+    sdk: flutter
+  archive: ^3.6.1
+  camera: ^0.11.3
+  sqflite: ^2.4.2
+  path: ^1.9.1
+  file_picker: ^10.3.10
+  excel: ^4.0.6
+  csv: ^6.0.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/templates/

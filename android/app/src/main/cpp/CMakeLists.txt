@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(bilim_omr LANGUAGES CXX)
+find_package(OpenCV REQUIRED CONFIG)
+set(OMR_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../native")
+add_library(bilim_omr SHARED bridge.cpp "${OMR_DIR}/omr.cpp")
+target_compile_features(bilim_omr PRIVATE cxx_std_17)
+target_include_directories(bilim_omr PRIVATE "${OMR_DIR}")
+target_link_libraries(bilim_omr PRIVATE OpenCV::opencv_java4)
